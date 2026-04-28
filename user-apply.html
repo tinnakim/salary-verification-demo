@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 헤드헌팅 사업개발 [채용사업부문] | 원티드랩 | 원티드</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --wanted-blue: #3366FF;
+            --wanted-blue-hover: #2952CC;
+            --border: #EAEAEA;
+            --text: #111111;
+        }
+        * { box-sizing: border-box; }
+        html, body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: var(--text);
+            background: #fff;
+            -webkit-font-smoothing: antialiased;
+        }
+        .text-wanted { color: var(--wanted-blue); }
+        .bg-wanted { background-color: var(--wanted-blue); }
+        .bg-wanted:hover { background-color: var(--wanted-blue-hover); }
+        .modal-hidden { display: none !important; }
+
+        .new-label {
+            font-size: 9px; font-weight: 700;
+            color: var(--wanted-blue); background: #EEF2FF;
+            padding: 2px 6px; border-radius: 3px;
+            letter-spacing: 0.3px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in { animation: fadeIn 0.25s ease both; }
+
+        /* 토글 */
+        .toggle {
+            position: relative; width: 44px; height: 24px;
+            background: #D1D5DB; border-radius: 12px; cursor: pointer;
+            transition: background 0.2s; flex-shrink: 0; display: inline-block;
+        }
+        .toggle.active { background: var(--wanted-blue); }
+        .toggle::after {
+            content: ''; position: absolute; top: 2px; left: 2px;
+            width: 20px; height: 20px; background: white;
+            border-radius: 50%; transition: transform 0.2s;
+        }
+        .toggle.active::after { transform: translateX(20px); }
+    </style>
+</head>
+<body class="bg-gray-50">
+
+<!-- ============== 헤더 ============== -->
+<header class="bg-white border-b border-gray-100 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-6">
+        <div class="flex items-center justify-between h-14">
+            <div class="flex items-center gap-8">
+                <span class="text-2xl font-black text-wanted tracking-tight">wanted</span>
+                <nav class="hidden md:flex items-center gap-5 text-sm text-gray-700">
+                    <a href="#" class="hover:text-wanted">채용</a>
+                    <a href="#" class="hover:text-wanted">이력서</a>
+                    <a href="#" class="hover:text-wanted">매치업</a>
+                    <a href="#" class="hover:text-wanted">AI 인터뷰</a>
+                    <a href="#" class="hover:text-wanted">소셜</a>
+                    <a href="#" class="hover:text-wanted">프리랜서</a>
+                    <a href="#" class="hover:text-wanted">교육·이벤트</a>
+                </nav>
+            </div>
+            <div class="flex items-center gap-4 text-sm text-gray-700">
+                <button>🔍</button>
+                <button>🔔</button>
+                <span>taekyung</span>
+                <button class="px-3 py-1.5 text-xs bg-gray-100 rounded">기업서비스</button>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- ============== 메인 ============== -->
+<main class="max-w-6xl mx-auto px-6 py-8">
+    <div class="grid grid-cols-3 gap-8">
+
+        <!-- 왼쪽: 메인 컨텐츠 -->
+        <div class="col-span-2">
+            <!-- 메인 이미지 영역 -->
+            <div class="relative rounded-xl h-80 mb-6 overflow-hidden flex items-center justify-center text-white"
+                 style="background: linear-gradient(135deg, #3366FF 0%, #1E4DCC 100%);">
+                <div class="text-center">
+                    <p class="text-xs uppercase tracking-widest opacity-80 mb-2">WANTEDLAB</p>
+                    <p class="text-3xl font-black">AI 헤드헌팅 사업개발</p>
+                    <p class="text-base mt-2 opacity-90">채용사업부문</p>
+                </div>
+                <div class="absolute bottom-3 right-3 bg-black/30 text-white text-xs px-2 py-1 rounded">1 / 6</div>
+            </div>
+
+            <!-- 회사명 / 포지션명 -->
+            <div class="mb-6">
+                <a href="#" class="text-sm text-gray-600 hover:text-wanted">원티드랩</a>
+                <h1 class="text-2xl font-bold mt-2">AI 헤드헌팅 사업개발 [채용사업부문]</h1>
+                <div class="flex items-center gap-3 text-sm text-gray-600 mt-3">
+                    <span>서울 송파구</span>
+                    <span class="text-gray-300">|</span>
+                    <span>경력 2년 이상</span>
+                    <span class="text-gray-300">|</span>
+                    <span>정규직</span>
+                </div>
+            </div>
+
+            <!-- 포지션 상세 -->
+            <section class="mb-8">
+                <h2 class="text-lg font-bold mb-3">포지션 상세</h2>
+                <div class="text-gray-700 leading-relaxed space-y-2 text-sm">
+                    <p>원티드랩은 글로벌 AI 채용 매칭 플랫폼을 운영하는 회사입니다. 우리는 일과 사람을 연결하는 새로운 방식을 만들고 있습니다.</p>
+                    <p>채용사업부문은 원티드의 핵심 매출 사업을 담당하며, AI 기술과 결합된 새로운 헤드헌팅 모델을 만들어가고 있습니다.</p>
+                </div>
+            </section>
+
+            <!-- 주요 업무 -->
+            <section class="mb-8">
+                <h2 class="text-lg font-bold mb-3">주요 업무</h2>
+                <ul class="space-y-1.5 text-sm text-gray-700">
+                    <li class="flex items-start"><span class="text-wanted mr-2 mt-1.5 text-[8px]">●</span><span>AI 기반 채용 매칭 서비스의 신규 사업 모델 기획 및 실행</span></li>
+                    <li class="flex items-start"><span class="text-wanted mr-2 mt-1.5 text-[8px]">●</span><span>고객사(기업)와의 파트너십 발굴 및 운영 프로세스 설계</span></li>
+                    <li class="flex items-start"><span class="text-wanted mr-2 mt-1.5 text-[8px]">●</span><span>채용 데이터 기반 인사이트 도출 및 신규 프로덕트 제안</span></li>
+                    <li class="flex items-start"><span class="text-wanted mr-2 mt-1.5 text-[8px]">●</span><span>매출 지표 관리 및 정액제 빌링 운영 검토</span></li>
+                </ul>
+            </section>
+
+            <!-- 자격 요건 -->
+            <section class="mb-8">
+                <h2 class="text-lg font-bold mb-3">자격 요건</h2>
+                <ul class="space-y-1.5 text-sm text-gray-700">
+                    <li class="flex items-start"><span class="text-wanted mr-2 mt-1.5 text-[8px]">●</span><span>채용/HR 또는 B2B SaaS 사업 경력 2년 이상</span></li>
+                    <li class="flex items-start"><span class="text-wanted mr-2 mt-1.5 text-[8px]">●</span><span>데이터 기반의 의사결정과 매출 분석 역량</span></li>
+                    <li class="flex items-start"><span class="text-wanted mr-2 mt-1.5 text-[8px]">●</span><span>고객사 커뮤니케이션 및 협상 경험</span></li>
+                </ul>
+            </section>
+
+            <section class="mb-8">
+                <h2 class="text-lg font-bold mb-3">우대 사항</h2>
+                <ul class="space-y-1.5 text-sm text-gray-700">
+                    <li class="flex items-start"><span class="text-wanted mr-2 mt-1.5 text-[8px]">●</span><span>채용 플랫폼/HR Tech 산업 이해도가 높으신 분</span></li>
+                    <li class="flex items-start"><span class="text-wanted mr-2 mt-1.5 text-[8px]">●</span><span>업무 자동화 및 효율화 경험이 있으신 분</span></li>
+                </ul>
+            </section>
+
+            <!-- 태그 -->
+            <section class="mb-8">
+                <h2 class="text-lg font-bold mb-3">태그</h2>
+                <div class="flex flex-wrap gap-2">
+                    <span class="px-3 py-1.5 bg-gray-100 text-gray-700 text-xs rounded-full">#AI매칭</span>
+                    <span class="px-3 py-1.5 bg-gray-100 text-gray-700 text-xs rounded-full">#채용플랫폼</span>
+                    <span class="px-3 py-1.5 bg-gray-100 text-gray-700 text-xs rounded-full">#사업개발</span>
+                    <span class="px-3 py-1.5 bg-gray-100 text-gray-700 text-xs rounded-full">#B2B</span>
+                </div>
+            </section>
+        </div>
+
+        <!-- 오른쪽 사이드바 -->
+        <div class="col-span-1">
+            <div class="sticky top-20 space-y-4">
+                <div class="bg-white border border-gray-200 rounded-xl p-5">
+                    <div class="flex items-center justify-between mb-3 text-sm">
+                        <span class="text-gray-500">마감일</span>
+                        <span class="font-semibold">상시채용</span>
+                    </div>
+                    <div class="flex items-center justify-between mb-4 text-sm">
+                        <span class="text-gray-500">근무지역</span>
+                        <span class="font-semibold text-right">서울 송파구</span>
+                    </div>
+
+                    <div class="border-t border-gray-100 pt-4 mb-4">
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-500">합격 보상금</span>
+                            <span class="font-semibold">500,000원</span>
+                        </div>
+                        <div class="flex items-center justify-between text-sm mt-2">
+                            <span class="text-gray-500">추천 보상금</span>
+                            <span class="font-semibold">500,000원</span>
+                        </div>
+                    </div>
+
+                    <button onclick="openApplyModal()" class="w-full bg-wanted text-white font-bold py-3 rounded-lg text-sm">
+                        지원하기
+                    </button>
+                    <button class="w-full mt-2 border border-gray-300 text-gray-700 font-semibold py-2.5 rounded-lg text-sm">
+                        북마크
+                    </button>
+                </div>
+
+                <div class="bg-white border border-gray-200 rounded-xl p-5">
+                    <p class="text-sm text-gray-600 mb-2">함께 일할 수 있는 사람을 추천해보세요!</p>
+                    <button class="text-sm font-semibold text-wanted hover:underline">추천하기 →</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- ============== 지원하기 모달 ============== -->
+<div id="apply-modal" class="modal-hidden fixed inset-0 flex items-center justify-center" style="background:rgba(0,0,0,0.4); z-index:100;">
+    <div class="bg-white rounded-xl shadow-2xl w-[560px] max-h-[90vh] flex flex-col fade-in">
+
+        <!-- 헤더 -->
+        <div class="px-6 py-5 border-b border-gray-100 flex items-center justify-between">
+            <div>
+                <h2 class="text-lg font-bold">지원하기</h2>
+                <p class="text-xs text-gray-500 mt-1">원티드랩 · AI 헤드헌팅 사업개발</p>
+            </div>
+            <button class="text-gray-400 text-2xl leading-none w-8 h-8 hover:bg-gray-100 rounded-full" onclick="closeApplyModal()">×</button>
+        </div>
+
+        <!-- 본문 -->
+        <div class="flex-1 overflow-y-auto p-6 space-y-5">
+
+            <!-- 이력서 -->
+            <div>
+                <label class="text-sm font-semibold block mb-2">제출할 이력서</label>
+                <div class="border border-gray-200 rounded-lg p-3 flex items-center justify-between">
+                    <span class="text-sm text-gray-700">📄 김태경_이력서_2026.pdf</span>
+                    <button class="text-xs text-wanted font-semibold">변경</button>
+                </div>
+            </div>
+
+            <!-- 처우 정보 공유 동의 (NEW) -->
+            <div class="border-2 rounded-xl p-4" style="border-color:#3366FF; background:#F7F9FF;">
+                <div class="flex items-start justify-between gap-3 mb-3">
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2 mb-1">
+                            <p class="font-bold text-sm">처우 정보 공유</p>
+                            <span class="new-label">NEW</span>
+                        </div>
+                        <p class="text-xs text-gray-600 leading-relaxed">
+                            원티드랩이 채용 검토 단계에서 회원님의 <strong>건강보험공단 인증 정기 보수 범위</strong>를 참고할 수 있습니다.
+                        </p>
+                    </div>
+                    <div id="consent-toggle" class="toggle active" onclick="toggleConsent()"></div>
+                </div>
+
+                <!-- 전송될 정보 미리보기 (동의 시) -->
+                <div id="consent-preview" class="bg-white border border-gray-200 rounded-lg p-3 text-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs text-gray-500">전송될 정보 미리보기</span>
+                        <span class="text-[10px] text-wanted font-semibold">✓ 건보 인증</span>
+                    </div>
+                    <div class="space-y-1.5 text-[13px]">
+                        <div class="flex justify-between"><span class="text-gray-600">직전 회사 (카카오)</span><span class="font-bold">7,000~7,500<span class="text-[10px] text-gray-400 ml-0.5">만원</span></span></div>
+                        <div class="flex justify-between"><span class="text-gray-600">현재 회사 (원티드랩)</span><span class="font-bold">7,500~8,000<span class="text-[10px] text-gray-400 ml-0.5">만원</span></span></div>
+                    </div>
+                    <p class="text-[10px] text-gray-400 mt-2 leading-relaxed">
+                        ※ 정확한 숫자가 아닌 <strong>범위</strong>로 전송됩니다. 비정기 성과급, 스톡옵션, 비과세 복리후생은 제외됩니다.
+                    </p>
+                </div>
+
+                <!-- 통제 안내 -->
+                <div class="mt-3 space-y-1 text-[11px] text-gray-600">
+                    <p>✓ 이 회사 1건에만 적용됩니다 (다른 회사 자동 전송 X)</p>
+                    <p>✓ 거절해도 지원 가능 · 채용 불이익 없음</p>
+                    <p>✓ 마이페이지에서 동의 이력 확인 · 철회 가능</p>
+                </div>
+            </div>
+
+            <!-- 일반 동의 -->
+            <label class="flex items-start gap-2 text-sm text-gray-700">
+                <input type="checkbox" checked class="mt-1">
+                <span>제출 정보를 회사에 제공하는 것에 동의합니다.</span>
+            </label>
+
+        </div>
+
+        <!-- 푸터 -->
+        <div class="px-6 py-4 border-t border-gray-100 flex items-center justify-end gap-2">
+            <button class="px-4 py-2 border border-gray-300 rounded text-sm" onclick="closeApplyModal()">취소</button>
+            <button id="apply-submit-btn" class="px-5 py-2 bg-wanted text-white rounded text-sm font-semibold" onclick="completeApply()">처우 정보와 함께 지원</button>
+        </div>
+    </div>
+</div>
+
+<!-- ============== 지원 완료 모달 ============== -->
+<div id="complete-modal" class="modal-hidden fixed inset-0 flex items-center justify-center" style="background:rgba(0,0,0,0.4); z-index:100;">
+    <div class="bg-white rounded-xl shadow-2xl w-[400px] p-8 text-center fade-in">
+        <div class="w-14 h-14 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <span class="text-green-600 text-2xl">✓</span>
+        </div>
+        <h2 class="text-xl font-bold mb-2">지원이 완료되었습니다</h2>
+        <p class="text-sm text-gray-600 mb-5" id="complete-msg">원티드랩에 처우 정보와 함께 지원서가 전송되었습니다.</p>
+        <button onclick="closeCompleteModal()" class="w-full bg-wanted text-white font-bold py-2.5 rounded-lg text-sm">확인</button>
+    </div>
+</div>
+
+<script>
+    let consentEnabled = true;
+
+    function openApplyModal() {
+        document.getElementById('apply-modal').classList.remove('modal-hidden');
+    }
+    function closeApplyModal() {
+        document.getElementById('apply-modal').classList.add('modal-hidden');
+    }
+
+    function toggleConsent() {
+        consentEnabled = !consentEnabled;
+        const toggle = document.getElementById('consent-toggle');
+        const preview = document.getElementById('consent-preview');
+        const submitBtn = document.getElementById('apply-submit-btn');
+        if (consentEnabled) {
+            toggle.classList.add('active');
+            preview.style.display = '';
+            submitBtn.textContent = '처우 정보와 함께 지원';
+        } else {
+            toggle.classList.remove('active');
+            preview.style.display = 'none';
+            submitBtn.textContent = '처우 정보 없이 지원';
+        }
+    }
+
+    function completeApply() {
+        closeApplyModal();
+        const msg = document.getElementById('complete-msg');
+        msg.textContent = consentEnabled
+            ? '원티드랩에 처우 정보와 함께 지원서가 전송되었습니다.'
+            : '원티드랩에 지원서가 전송되었습니다. (처우 정보 미공유)';
+        document.getElementById('complete-modal').classList.remove('modal-hidden');
+    }
+    function closeCompleteModal() {
+        document.getElementById('complete-modal').classList.add('modal-hidden');
+    }
+
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+            closeApplyModal();
+            closeCompleteModal();
+        }
+    });
+</script>
+
+</body>
+</html>

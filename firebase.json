@@ -1,0 +1,19 @@
+{
+  "hosting": {
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**",
+      "*.png",
+      "README.md"
+    ],
+    "cleanUrls": true,
+    "rewrites": [
+      {
+        "source": "/apply",
+        "destination": "/user-apply.html"
+      }
+    ]
+  }
+}

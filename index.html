@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>원티드 채용 솔루션 - 전체 지원자 관리</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --wanted-blue: #3366FF;
+            --wanted-blue-hover: #2952CC;
+            --border: #EAEAEA;
+            --text: #111111;
+        }
+        * { box-sizing: border-box; }
+        html, body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: var(--text);
+            background: #fff;
+            -webkit-font-smoothing: antialiased;
+        }
+        .text-wanted { color: var(--wanted-blue); }
+        .bg-wanted { background-color: var(--wanted-blue); }
+        .bg-wanted:hover { background-color: var(--wanted-blue-hover); }
+        .border-wanted { border-color: var(--wanted-blue); }
+
+        .modal-hidden { display: none !important; }
+
+        /* 사이드바 네비 */
+        .nav-item {
+            display: flex; align-items: center; padding: 8px 16px;
+            font-size: 13px; color: #444; cursor: pointer;
+            transition: background 0.1s;
+        }
+        .nav-item:hover { background: #F5F5F5; }
+        .nav-item.active { background: #F0F4FF; color: var(--wanted-blue); font-weight: 600; }
+
+        /* 테이블 */
+        table { border-collapse: collapse; }
+        th { font-weight: 500; font-size: 12px; color: #888; padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--border); background: #FAFAFA; }
+        td { padding: 14px 16px; font-size: 13px; color: var(--text); border-bottom: 1px solid #F3F3F3; }
+        tr:hover td { background: #FAFBFC; }
+
+        .select-filter {
+            border: 1px solid var(--border); border-radius: 6px;
+            padding: 8px 12px; font-size: 13px; background: white;
+            color: var(--text); cursor: pointer;
+        }
+
+        .new-label {
+            font-size: 9px; font-weight: 700;
+            color: var(--wanted-blue); background: #EEF2FF;
+            padding: 2px 6px; border-radius: 3px;
+            letter-spacing: 0.3px;
+        }
+
+        .signal-fit { color: #00875A; font-weight: 700; font-size: 12px; }
+        .signal-gap { color: #C77700; font-weight: 700; font-size: 12px; }
+
+        /* 처우 범위 그래프 */
+        .range-bar {
+            position: relative; height: 8px;
+            background: #F3F4F6; border-radius: 4px;
+        }
+        .range-band {
+            position: absolute; top: 50%; transform: translateY(-50%);
+            height: 16px; background: rgba(51,102,255,0.25);
+            border-radius: 4px;
+        }
+        .budget-band {
+            position: absolute; top: 50%; transform: translateY(-50%);
+            height: 8px; background: #DDE5FF;
+            border-radius: 4px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in { animation: fadeIn 0.3s ease both; }
+    </style>
+</head>
+<body>
+
+<!-- ============== 메인 레이아웃 ============== -->
+<div class="flex min-h-screen">
+
+    <!-- 좌측 사이드바 -->
+    <aside class="w-56 bg-white border-r border-gray-200 flex-shrink-0">
+        <div class="px-4 py-4 border-b border-gray-100">
+            <div class="flex items-center gap-2">
+                <div class="w-7 h-7 bg-wanted rounded flex items-center justify-center">
+                    <span class="text-white font-bold text-xs">W</span>
+                </div>
+                <span class="text-[13px] font-bold">원티드 채용 솔루션</span>
+            </div>
+        </div>
+
+        <div class="p-3">
+            <button class="w-full bg-wanted text-white text-[13px] font-semibold py-2 rounded-md flex items-center justify-center gap-1">
+                <span>+</span><span>채용 공고 등록</span>
+            </button>
+        </div>
+
+        <nav class="pb-4">
+            <p style="padding: 10px 16px 6px; font-size: 11px; font-weight: 700; color: #999;">인재풀 탐색</p>
+            <a class="nav-item">채용 에이전트</a>
+            <a class="nav-item">추천 인재 채용 제안하기</a>
+            <a class="nav-item">공고와 맞춤 인재 찾기</a>
+            <a class="nav-item">직군·직무로 인재 찾기</a>
+            <a class="nav-item">제안 보낸 인재 관리</a>
+
+            <p style="padding: 14px 16px 6px; font-size: 11px; font-weight: 700; color: #999;">전체 지원자 관리</p>
+            <a class="nav-item active">전체 지원자 관리</a>
+            <a class="nav-item">채용 공고별 관리</a>
+
+            <p style="padding: 14px 16px 6px; font-size: 11px; font-weight: 700; color: #999;">설정 정보</p>
+            <a class="nav-item">채용/광고 연관 정보</a>
+            <a class="nav-item">외부 연동/기타</a>
+        </nav>
+    </aside>
+
+    <!-- 메인 -->
+    <main class="flex-1 min-w-0">
+
+        <!-- 상단바 -->
+        <div class="border-b border-gray-100 px-6 py-3 flex items-center justify-between">
+            <div>
+                <button class="text-xs px-3 py-1.5 bg-orange-500 text-white rounded font-semibold">▶ HR 컨퍼런스 자세히보기</button>
+            </div>
+            <div class="flex items-center gap-4 text-xs text-gray-600">
+                <span>원티드 홈</span>
+                <span class="text-gray-300">|</span>
+                <button>🔔</button>
+                <button>⚙</button>
+                <span class="font-semibold text-gray-900">원티드랩 ▾</span>
+            </div>
+        </div>
+
+        <div class="p-8">
+
+            <!-- 탭 -->
+            <div class="flex items-center gap-6 border-b border-gray-200 mb-5">
+                <button class="pb-3 text-sm font-bold text-wanted border-b-2 border-wanted">지원접수 6</button>
+                <button class="pb-3 text-sm text-gray-500">서류합격 43</button>
+                <button class="pb-3 text-sm text-gray-500">최종합격 501</button>
+                <button class="pb-3 text-sm text-gray-500">불합격 2340</button>
+            </div>
+
+            <!-- 필터 + 처우 확인하기 버튼 -->
+            <div class="flex items-center gap-2 mb-5">
+                <select class="select-filter w-72"><option>공고 전체</option></select>
+                <select class="select-filter"><option>경력 0년~35년</option></select>
+                <select class="select-filter"><option>인기도 전체</option></select>
+
+                <!-- 처우 확인하기 버튼 -->
+                <button onclick="openSalaryModal()" class="px-4 py-2 bg-wanted text-white rounded text-sm font-semibold flex items-center gap-2 ml-2">
+                    <span class="new-label" style="background:rgba(255,255,255,0.2); color:white;">NEW</span>
+                    처우 확인하기
+                </button>
+
+                <div class="flex-1"></div>
+                <input type="search" placeholder="🔍 지원자, 포지션 검색" class="select-filter w-64">
+            </div>
+
+            <!-- 지원자 테이블 -->
+            <div class="border border-gray-200 rounded-lg overflow-hidden">
+                <table class="w-full">
+                    <thead>
+                        <tr>
+                            <th style="width:50px;"></th>
+                            <th style="width:100px;">지원자</th>
+                            <th style="width:70px;">경력</th>
+                            <th>공고</th>
+                            <th>최근 경력</th>
+                            <th>학교</th>
+                            <th style="width:90px;">고용형태</th>
+                            <th style="width:80px;">매칭률</th>
+                            <th style="width:70px;">인기도</th>
+                            <th style="width:110px;">지원 일자</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="text-yellow-400 text-base">★</span></td>
+                            <td class="text-wanted font-semibold">김티드</td>
+                            <td class="text-gray-700">9년</td>
+                            <td class="text-gray-700">시니어 백엔드 개발자</td>
+                            <td class="text-gray-700">카카오 재직 중<div class="text-xs text-gray-500 mt-0.5">이전: 네이버</div></td>
+                            <td class="text-gray-600">서울대학교<br><span class="text-xs">컴퓨터공학과</span></td>
+                            <td class="text-gray-600">정규직</td>
+                            <td class="text-gray-400">-</td>
+                            <td class="text-gray-400">-</td>
+                            <td class="text-gray-600">2026.04.28</td>
+                        </tr>
+                        <tr>
+                            <td><span class="text-gray-300 text-base">☆</span></td>
+                            <td class="text-wanted font-semibold">홍길동</td>
+                            <td class="text-gray-700">5년</td>
+                            <td class="text-gray-700">프로덕트 매니저</td>
+                            <td class="text-gray-700">토스 재직 중<div class="text-xs text-gray-500 mt-0.5">이전 회사 없음</div></td>
+                            <td class="text-gray-600">고려대학교<br><span class="text-xs">경영학과</span></td>
+                            <td class="text-gray-600">정규직</td>
+                            <td class="text-gray-400">-</td>
+                            <td class="text-gray-400">-</td>
+                            <td class="text-gray-600">2026.04.24</td>
+                        </tr>
+                        <tr>
+                            <td><span class="text-gray-300 text-base">☆</span></td>
+                            <td class="text-wanted font-semibold">이수진</td>
+                            <td class="text-gray-700">7년</td>
+                            <td class="text-gray-700">UX 디자이너</td>
+                            <td class="text-gray-700">당근마켓 재직 중<div class="text-xs text-gray-500 mt-0.5">이전: 라인</div></td>
+                            <td class="text-gray-600">연세대학교<br><span class="text-xs">디자인학과</span></td>
+                            <td class="text-gray-600">정규직</td>
+                            <td class="text-gray-400">-</td>
+                            <td class="text-gray-400">-</td>
+                            <td class="text-gray-600">2026.04.22</td>
+                        </tr>
+                        <tr>
+                            <td><span class="text-gray-300 text-base">☆</span></td>
+                            <td class="text-wanted font-semibold">박정훈</td>
+                            <td class="text-gray-700">3년</td>
+                            <td class="text-gray-700">데이터 분석가</td>
+                            <td class="text-gray-700">쿠팡 재직 중<div class="text-xs text-gray-500 mt-0.5">이전 회사 없음</div></td>
+                            <td class="text-gray-600">한양대학교<br><span class="text-xs">통계학과</span></td>
+                            <td class="text-gray-600">정규직</td>
+                            <td class="text-gray-400">-</td>
+                            <td class="text-gray-400">-</td>
+                            <td class="text-gray-600">2026.04.21</td>
+                        </tr>
+                        <tr>
+                            <td><span class="text-gray-300 text-base">☆</span></td>
+                            <td class="text-wanted font-semibold">최영민</td>
+                            <td class="text-gray-700">12년</td>
+                            <td class="text-gray-700">테크 리드</td>
+                            <td class="text-gray-700">네이버 재직 중<div class="text-xs text-gray-500 mt-0.5">이전: 삼성전자</div></td>
+                            <td class="text-gray-600">KAIST<br><span class="text-xs">전산학부</span></td>
+                            <td class="text-gray-600">정규직</td>
+                            <td class="text-gray-400">-</td>
+                            <td class="text-gray-400">-</td>
+                            <td class="text-gray-600">2026.04.20</td>
+                        </tr>
+                        <tr>
+                            <td><span class="text-gray-300 text-base">☆</span></td>
+                            <td class="text-wanted font-semibold">정유진</td>
+                            <td class="text-gray-700">4년</td>
+                            <td class="text-gray-700">콘텐츠 마케팅 어시스턴트</td>
+                            <td class="text-gray-700">우아한형제들 재직 중<div class="text-xs text-gray-500 mt-0.5">이전 회사 없음</div></td>
+                            <td class="text-gray-600">성균관대학교<br><span class="text-xs">미디어커뮤니케이션</span></td>
+                            <td class="text-gray-600">계약직</td>
+                            <td class="text-gray-400">-</td>
+                            <td class="text-gray-400">-</td>
+                            <td class="text-gray-600">2026.04.20</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- 페이지네이션 -->
+            <div class="flex items-center justify-between mt-5">
+                <div></div>
+                <div class="text-sm font-semibold">1</div>
+                <div class="text-xs text-gray-500">20 ▾ 씩 보기</div>
+            </div>
+
+        </div>
+    </main>
+</div>
+
+<!-- ============== 처우 확인하기 모달 ============== -->
+<div id="salary-modal" class="modal-hidden fixed inset-0 flex items-center justify-center" style="background:rgba(0,0,0,0.4); z-index:100;">
+    <div class="bg-white rounded-xl shadow-2xl w-[680px] max-h-[88vh] flex flex-col fade-in">
+
+        <!-- 헤더 -->
+        <div class="px-6 py-5 border-b border-gray-100 flex items-center justify-between">
+            <div>
+                <div class="flex items-center gap-2">
+                    <h2 class="text-lg font-bold">처우 확인하기</h2>
+                    <span class="new-label">NEW</span>
+                </div>
+                <p class="text-xs text-gray-500 mt-1" id="modal-step-desc">처우 정보를 확인할 지원자를 선택해주세요.</p>
+            </div>
+            <button class="text-gray-400 text-2xl leading-none w-8 h-8 hover:bg-gray-100 rounded-full" onclick="closeSalaryModal()">×</button>
+        </div>
+
+        <!-- 본문 (스크롤) -->
+        <div class="flex-1 overflow-y-auto">
+
+            <!-- Step 1: 지원자 선택 -->
+            <div id="modal-step1" class="p-6">
+
+                <!-- 예산 범위 입력 -->
+                <div class="mb-5 p-4 rounded-lg" style="background:#F7F9FC; border:1px solid #E4EAF2;">
+                    <div class="flex items-center justify-between mb-2">
+                        <p class="text-sm font-semibold text-gray-800">우리 포지션 예산 범위</p>
+                        <p class="text-[11px] text-gray-500">입력한 범위 기준으로 처우 핏을 판단합니다</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <div class="flex-1 flex items-center gap-1 bg-white border border-gray-300 rounded-md px-3 py-2">
+                            <input type="number" id="budget-min" value="6000" min="0" step="100" class="flex-1 outline-none text-sm font-semibold" oninput="onBudgetChange()">
+                            <span class="text-xs text-gray-400">만원</span>
+                        </div>
+                        <span class="text-gray-400">~</span>
+                        <div class="flex-1 flex items-center gap-1 bg-white border border-gray-300 rounded-md px-3 py-2">
+                            <input type="number" id="budget-max" value="8000" min="0" step="100" class="flex-1 outline-none text-sm font-semibold" oninput="onBudgetChange()">
+                            <span class="text-xs text-gray-400">만원</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between mb-3 pb-3 border-b border-gray-100">
+                    <label class="flex items-center gap-2 text-sm font-semibold cursor-pointer">
+                        <input type="checkbox" id="select-all" onclick="toggleSelectAll(this)">
+                        전체 선택
+                    </label>
+                    <p class="text-xs text-gray-500"><span id="selected-count">0</span>명 선택 · 동의자 4명 / 미동의 2명</p>
+                </div>
+
+                <div class="space-y-2" id="applicant-list">
+
+                    <label class="flex items-center gap-3 p-3 border border-gray-200 rounded-lg hover:bg-blue-50/50 cursor-pointer">
+                        <input type="checkbox" class="applicant-check"
+                            data-name="김티드" data-career="9년" data-job="시니어 백엔드 개발자"
+                            data-prev="카카오" data-min="7000" data-max="7500">
+                        <div class="flex-1">
+                            <div class="flex items-center gap-2">
+                                <p class="font-semibold text-sm">김티드</p>
+                                <span class="text-[10px] text-wanted bg-blue-50 px-1.5 py-0.5 rounded font-semibold">동의</span>
+                            </div>
+                            <p class="text-xs text-gray-500 mt-0.5">9년 · 시니어 백엔드 개발자 · 카카오 재직 중</p>
+                        </div>
+                    </label>
+
+                    <label class="flex items-center gap-3 p-3 border border-gray-200 rounded-lg hover:bg-blue-50/50 cursor-pointer">
+                        <input type="checkbox" class="applicant-check"
+                            data-name="홍길동" data-career="5년" data-job="프로덕트 매니저"
+                            data-prev="토스" data-min="6000" data-max="6500">
+                        <div class="flex-1">
+                            <div class="flex items-center gap-2">
+                                <p class="font-semibold text-sm">홍길동</p>
+                                <span class="text-[10px] text-wanted bg-blue-50 px-1.5 py-0.5 rounded font-semibold">동의</span>
+                            </div>
+                            <p class="text-xs text-gray-500 mt-0.5">5년 · 프로덕트 매니저 · 토스 재직 중</p>
+                        </div>
+                    </label>
+
+                    <label class="flex items-center gap-3 p-3 border border-gray-200 rounded-lg hover:bg-blue-50/50 cursor-pointer">
+                        <input type="checkbox" class="applicant-check"
+                            data-name="이수진" data-career="7년" data-job="UX 디자이너"
+                            data-prev="당근마켓" data-min="6500" data-max="7000">
+                        <div class="flex-1">
+                            <div class="flex items-center gap-2">
+                                <p class="font-semibold text-sm">이수진</p>
+                                <span class="text-[10px] text-wanted bg-blue-50 px-1.5 py-0.5 rounded font-semibold">동의</span>
+                            </div>
+                            <p class="text-xs text-gray-500 mt-0.5">7년 · UX 디자이너 · 당근마켓 재직 중</p>
+                        </div>
+                    </label>
+
+                    <div class="flex items-center gap-3 p-3 border border-gray-200 rounded-lg bg-gray-50 opacity-60">
+                        <input type="checkbox" disabled>
+                        <div class="flex-1">
+                            <div class="flex items-center gap-2">
+                                <p class="font-semibold text-sm text-gray-500">박정훈</p>
+                                <span class="text-[10px] text-gray-400 bg-gray-200 px-1.5 py-0.5 rounded font-semibold">미동의</span>
+                            </div>
+                            <p class="text-xs text-gray-400 mt-0.5">3년 · 데이터 분석가 · 쿠팡 재직 중</p>
+                        </div>
+                    </div>
+
+                    <label class="flex items-center gap-3 p-3 border border-gray-200 rounded-lg hover:bg-blue-50/50 cursor-pointer">
+                        <input type="checkbox" class="applicant-check"
+                            data-name="최영민" data-career="12년" data-job="테크 리드"
+                            data-prev="네이버" data-min="11000" data-max="12500">
+                        <div class="flex-1">
+                            <div class="flex items-center gap-2">
+                                <p class="font-semibold text-sm">최영민</p>
+                                <span class="text-[10px] text-wanted bg-blue-50 px-1.5 py-0.5 rounded font-semibold">동의</span>
+                            </div>
+                            <p class="text-xs text-gray-500 mt-0.5">12년 · 테크 리드 · 네이버 재직 중</p>
+                        </div>
+                    </label>
+
+                    <div class="flex items-center gap-3 p-3 border border-gray-200 rounded-lg bg-gray-50 opacity-60">
+                        <input type="checkbox" disabled>
+                        <div class="flex-1">
+                            <div class="flex items-center gap-2">
+                                <p class="font-semibold text-sm text-gray-500">정유진</p>
+                                <span class="text-[10px] text-gray-400 bg-gray-200 px-1.5 py-0.5 rounded font-semibold">미동의</span>
+                            </div>
+                            <p class="text-xs text-gray-400 mt-0.5">4년 · 콘텐츠 마케팅 어시스턴트 · 우아한형제들</p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Step 2: 처우 정보 표시 -->
+            <div id="modal-step2" class="modal-hidden p-6">
+                <div class="mb-4 pb-3 border-b border-gray-100 flex items-center justify-between">
+                    <p class="text-sm font-semibold">선택한 후보자 <span class="text-wanted" id="result-count">0</span>명의 처우 정보</p>
+                    <p class="text-xs text-gray-500">예산 범위: <span id="result-budget" class="font-semibold text-gray-700">6,000~8,000만</span></p>
+                </div>
+
+                <div class="space-y-3" id="salary-results"></div>
+
+                <!-- 유의사항 -->
+                <div class="mt-6 p-4 rounded-lg" style="background:#FAFAFA; border:1px solid #EAEAEA;">
+                    <p class="text-xs font-semibold text-gray-700 mb-1.5">⚠ 유의사항</p>
+                    <p class="text-[12px] text-gray-600 leading-relaxed">
+                        본 정보는 <strong>건강보험공단을 통해 확인된 정기 보수 범위</strong>이며, <strong>참고용으로만</strong> 확인해주세요.
+                        비정기 성과급, 스톡옵션, 비과세 복리후생은 제외되어 있어 실제 토탈 처우와 차이가 있을 수 있습니다.
+                        정식 처우협의는 별도로 진행해주세요.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 푸터 -->
+        <div class="px-6 py-4 border-t border-gray-100 flex items-center justify-between">
+            <button id="modal-back-btn" class="modal-hidden text-sm text-gray-600 hover:text-gray-900" onclick="modalBackToStep1()">← 다시 선택</button>
+            <div></div>
+            <div class="flex gap-2">
+                <button class="px-4 py-2 border border-gray-300 rounded text-sm" onclick="closeSalaryModal()">취소</button>
+                <button id="modal-confirm-btn" class="px-5 py-2 bg-wanted text-white rounded text-sm font-semibold disabled:opacity-40 disabled:cursor-not-allowed" disabled onclick="showSalaryResults()">처우 확인하기</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function openSalaryModal() {
+        document.getElementById('salary-modal').classList.remove('modal-hidden');
+        document.getElementById('modal-step1').classList.remove('modal-hidden');
+        document.getElementById('modal-step2').classList.add('modal-hidden');
+        document.getElementById('modal-back-btn').classList.add('modal-hidden');
+        document.getElementById('modal-confirm-btn').textContent = '처우 확인하기';
+        document.getElementById('modal-confirm-btn').onclick = showSalaryResults;
+        document.getElementById('modal-step-desc').textContent = '처우 정보를 확인할 지원자를 선택해주세요.';
+        document.getElementById('select-all').checked = false;
+        document.querySelectorAll('.applicant-check').forEach(c => c.checked = false);
+        updateSelectedCount();
+    }
+
+    function closeSalaryModal() {
+        document.getElementById('salary-modal').classList.add('modal-hidden');
+    }
+
+    function toggleSelectAll(el) {
+        document.querySelectorAll('.applicant-check').forEach(c => c.checked = el.checked);
+        updateSelectedCount();
+    }
+
+    function updateSelectedCount() {
+        const count = document.querySelectorAll('.applicant-check:checked').length;
+        document.getElementById('selected-count').textContent = count;
+        document.getElementById('modal-confirm-btn').disabled = count === 0;
+    }
+
+    function fmtKR(n) {
+        // n은 만원 단위. 1억 이상이면 "1억 1,000" 형식, 미만이면 "6,500" 형식
+        if (n >= 10000) {
+            const eok = Math.floor(n / 10000);
+            const rest = n % 10000;
+            return rest === 0 ? `${eok}억` : `${eok}억 ${rest.toLocaleString()}`;
+        }
+        return n.toLocaleString();
+    }
+
+    function showSalaryResults() {
+        const checked = document.querySelectorAll('.applicant-check:checked');
+        const container = document.getElementById('salary-results');
+        container.innerHTML = '';
+
+        // 예산 입력값
+        const bMin = parseInt(document.getElementById('budget-min').value) || 0;
+        const bMax = parseInt(document.getElementById('budget-max').value) || 0;
+        document.getElementById('result-budget').textContent = `${fmtKR(bMin)}~${fmtKR(bMax)}만`;
+
+        // 그래프 X축 범위 결정 (전체 후보 + 예산 포함되도록)
+        const allMins = [bMin, ...Array.from(checked).map(c => parseInt(c.dataset.min))];
+        const allMaxs = [bMax, ...Array.from(checked).map(c => parseInt(c.dataset.max))];
+        const axisMin = Math.max(0, Math.min(...allMins) - 1000);
+        const axisMax = Math.max(...allMaxs) + 1000;
+        const axisRange = axisMax - axisMin;
+
+        const pct = v => ((v - axisMin) / axisRange) * 100;
+
+        checked.forEach((c, idx) => {
+            const data = c.dataset;
+            const cMin = parseInt(data.min);
+            const cMax = parseInt(data.max);
+
+            // 핏/갭 판단: 후보 범위와 예산 범위가 겹치면 핏
+            const isFit = !(cMin > bMax || cMax < bMin);
+            const fitColor = isFit ? '#00875A' : '#C77700';
+            const fitBg = isFit ? '#F0FAF5' : '#FFF8EC';
+            const fitBorder = isFit ? '#C5E5D2' : '#F0DBA8';
+            const fitText = isFit ? '처우 핏' : '처우 갭';
+
+            const rangeStr = `${fmtKR(cMin)}~${fmtKR(cMax)}`;
+
+            const candLeft = pct(cMin);
+            const candWidth = pct(cMax) - pct(cMin);
+            const budgetLeft = pct(bMin);
+            const budgetWidth = pct(bMax) - pct(bMin);
+
+            const card = document.createElement('div');
+            card.className = 'border border-gray-200 rounded-lg p-4 bg-white';
+            card.style.animation = `fadeIn 0.4s ease ${idx * 0.1}s both`;
+            card.innerHTML = `
+                <div class="flex items-center justify-between mb-3">
+                    <div>
+                        <p class="font-bold text-base">${data.name}</p>
+                        <p class="text-xs text-gray-500 mt-0.5">${data.career} · ${data.job}</p>
+                    </div>
+                    <div style="background:${fitBg}; border:1px solid ${fitBorder}; border-radius:6px; padding:6px 14px;">
+                        <p style="color:${fitColor}; font-weight:700; font-size:13px; margin:0;">${fitText}</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4 mt-4">
+                    <div>
+                        <p class="text-[11px] text-gray-500 mb-1">직전 회사 인증 처우 범위</p>
+                        <p class="text-xl font-bold">${rangeStr}<span class="text-xs text-gray-400 ml-1">만원</span></p>
+                        <p class="text-[10px] text-gray-400 mt-0.5">건보 인증 · 직전: ${data.prev}</p>
+                    </div>
+                    <div>
+                        <p class="text-[11px] text-gray-500 mb-2">예산 매칭</p>
+                        <div class="range-bar mt-3">
+                            <!-- 예산 영역 -->
+                            <div class="budget-band" style="left:${budgetLeft}%; width:${budgetWidth}%;"></div>
+                            <!-- 후보 영역 -->
+                            <div class="range-band" style="left:${candLeft}%; width:${candWidth}%; background:rgba(${isFit ? '0,135,90' : '199,119,0'},0.3);"></div>
+                        </div>
+                        <div class="flex justify-between text-[10px] text-gray-400 mt-2">
+                            <span>${fmtKR(axisMin)}</span>
+                            <span style="color:${fitColor}; font-weight:600;">${rangeStr}</span>
+                            <span>${fmtKR(axisMax)}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.appendChild(card);
+        });
+
+        document.getElementById('result-count').textContent = checked.length;
+        document.getElementById('modal-step1').classList.add('modal-hidden');
+        document.getElementById('modal-step2').classList.remove('modal-hidden');
+        document.getElementById('modal-back-btn').classList.remove('modal-hidden');
+        document.getElementById('modal-confirm-btn').textContent = '확인 완료';
+        document.getElementById('modal-confirm-btn').onclick = closeSalaryModal;
+        document.getElementById('modal-step-desc').textContent = '선택한 후보자의 처우 범위입니다.';
+    }
+
+    function onBudgetChange() {
+        // 예산 변경 시 추가 동작이 필요하면 여기에. 현재는 입력값만 사용.
+    }
+
+    function modalBackToStep1() {
+        document.getElementById('modal-step1').classList.remove('modal-hidden');
+        document.getElementById('modal-step2').classList.add('modal-hidden');
+        document.getElementById('modal-back-btn').classList.add('modal-hidden');
+        document.getElementById('modal-confirm-btn').textContent = '처우 확인하기';
+        document.getElementById('modal-confirm-btn').onclick = showSalaryResults;
+        document.getElementById('modal-step-desc').textContent = '처우 정보를 확인할 지원자를 선택해주세요.';
+    }
+
+    document.addEventListener('change', e => {
+        if (e.target.classList.contains('applicant-check')) updateSelectedCount();
+    });
+
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') closeSalaryModal();
+    });
+</script>
+
+</body>
+</html>
